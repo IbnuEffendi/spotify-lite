@@ -47,6 +47,8 @@ namespace SpotifyLiteOptimizer
         private static extern bool EmptyWorkingSet(IntPtr hProcess);
 
         private const long HeavyChildThresholdBytes = 120L * 1024L * 1024L;
+        private const long PeriodicRendererThresholdBytes = 220L * 1024L * 1024L;
+        private static readonly TimeSpan PeriodicTrimCooldown = TimeSpan.FromMinutes(10);
 
         private static bool HasVisibleSpotifyWindow(Process[] spotifyProcs)
         {
@@ -119,6 +121,28 @@ namespace SpotifyLiteOptimizer
             }
         }
 
+        private static bool TrimHeavyRenderersOnly(Process[] spotifyProcs)
+        {
+            bool trimmedAny = false;
+            foreach (Process sp in spotifyProcs)
+            {
+                try
+                {
+                    if (sp.MainWindowHandle == IntPtr.Zero && sp.WorkingSet64 > PeriodicRendererThresholdBytes)
+                    {
+                        sp.PriorityClass = ProcessPriorityClass.BelowNormal;
+                        EmptyWorkingSet(sp.Handle);
+                        trimmedAny = true;
+                    }
+                }
+                catch
+                {
+                    // Ignore access or transient exit errors
+                }
+            }
+            return trimmedAny;
+        }
+
         [STAThread]
         private static void Main(string[] args)
         {
@@ -155,6 +179,7 @@ namespace SpotifyLiteOptimizer
 
                 int missingCount = 0;
                 bool? wasVisible = null;
+                DateTime lastTrimUtc = DateTime.MinValue;
 
                 while (true)
                 {
@@ -180,7 +205,15 @@ namespace SpotifyLiteOptimizer
                     else if (wasVisible.Value && !isVisible)
                     {
                         TrimSpotifyProcesses(spotifyProcs);
+                        lastTrimUtc = DateTime.UtcNow;
                         wasVisible = false;
+                    }
+                    else if (!wasVisible.Value && !isVisible && (DateTime.UtcNow - lastTrimUtc) >= PeriodicTrimCooldown)
+                    {
+                        if (TrimHeavyRenderersOnly(spotifyProcs))
+                        {
+                            lastTrimUtc = DateTime.UtcNow;
+                        }
                     }
                     else if (!wasVisible.Value && isVisible)
                     {

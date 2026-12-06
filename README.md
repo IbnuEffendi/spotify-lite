@@ -10,7 +10,7 @@ Works for both Free and Premium accounts without API keys, third-party audio str
 ## Ringkasan Singkat Bahasa Indonesia
 
 - **Fungsi utama** menekan pemakaian RAM aplikasi resmi Spotify Windows dari ~1,18 GB menjadi ~1,03 GB saat aktif, dan otomatis memangkas working set menjadi ~29-51 MB ketika jendela Spotify di-minimize.
-- **Cara kerja aman** hanya mengatur preferensi `ui.hardware_acceleration=false` secara aman tanpa menyentuh `autologin`, membatasi JS heap V8 (`--max-old-space-size=256`), menurunkan prioritas renderer ke `BelowNormal`, dan memanggil `EmptyWorkingSet` satu kali tiap transisi minimize.
+- **Cara kerja aman** hanya mengatur preferensi `ui.hardware_acceleration=false` secara aman tanpa menyentuh `autologin`, membatasi JS heap V8 (`--max-old-space-size=256`), menurunkan prioritas renderer ke `BelowNormal`, memanggil `EmptyWorkingSet` saat transisi minimize, serta melakukan re-trim berkala khusus proses `renderer` jika melebihi `220 MB` (jeda 10 menit).
 - **Watcher super ringan** dikompilasi ke native C# (`spotify-optimizer.exe`, ~14,6 MB RAM) dan otomatis berhenti 30 detik setelah Spotify ditutup.
 - **Cara pasang cepat** clone repo ini lalu jalankan `.\install.bat`, kemudian cari **Spotify Lite** di Start Menu dan klik kanan **Pin to taskbar**.
 
@@ -33,7 +33,7 @@ Measured on Windows 11 with the official Win32 Spotify desktop installer (`1.3.1
 
 - **Why `--disable-gpu-compositing` is excluded:** A/B testing showed that forcing `--disable-gpu-compositing` pushed software raster tiles into the `renderer` process, inflating `renderer` to `557.7 MB` and raising total RAM to `1,159.8 MB`.
 - **Why `spotify-optimizer.exe` is compiled C# instead of PowerShell:** A persistent PowerShell background watcher with CIM/WMI assemblies consumed `89.1 MB` on its own, whereas the compiled `.NET` Win32 binary uses only `~14.6 MB` and zero WMI queries.
-- **Why trimming runs only on minimize transitions:** Calling `EmptyWorkingSet` continuously every second causes audio/UI page faults, so `spotify-optimizer.exe` trims once when the Chromium window transitions from visible to minimized or hidden to tray, and restores `Normal` priority immediately when reopened.
+- **Why trimming runs on minimize transitions plus threshold-guarded cooldown:** Calling `EmptyWorkingSet` continuously every second causes audio/UI page faults, so `spotify-optimizer.exe` trims once when the Chromium window transitions to minimized or tray, then only re-trims heavy `renderer` processes (`>220 MB`) with a `10-minute` cooldown while minimized (leaving `main/browser` and audio utility processes untouched) and restores `Normal` priority immediately when reopened.
 - **Working set vs private commit:** `EmptyWorkingSet` moves idle UI pages out of active physical RAM into standby/pagefile so other apps can use that physical memory immediately without crashing Spotify playback.
 
 ---
@@ -76,7 +76,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DesktopShortcut -ApplySp
 
 - `install.ps1` / `install.bat` - Compiles `SpotifyOptimizer.cs` into `spotify-optimizer.exe` and installs the **Spotify Lite** shortcut into `%APPDATA%\Microsoft\Windows\Start Menu\Programs\`.
 - `Spotify-Lite.bat` / `launch-spotify-lite.ps1` - Safely ensures `ui.hardware_acceleration=false` in `%APPDATA%\Spotify\prefs`, launches Spotify with `--js-flags="--max-old-space-size=256"` (supports `-Restart` and `-Minimized`), and starts `spotify-optimizer.exe` if not already running.
-- `SpotifyOptimizer.cs` - Lightweight native C# watcher that monitors Spotify's `Chrome_WidgetWin_1` / `Chrome_WidgetWin_0` window every 3 seconds, trims working set and lowers heavy child priority on minimize, restores `Normal` priority on unminimize, supports `--trim-now` for one-shot trimming, and exits 30 seconds after Spotify closes.
+- `SpotifyOptimizer.cs` - Lightweight native C# watcher that monitors Spotify's `Chrome_WidgetWin_1` / `Chrome_WidgetWin_0` window every 3 seconds, trims working set and lowers heavy child priority on minimize, performs threshold-guarded (`>220 MB`, 10-minute cooldown) renderer-only periodic trims while minimized, restores `Normal` priority on unminimize, supports `--trim-now` for one-shot trimming, and exits 30 seconds after Spotify closes.
 - `spotify-health.ps1` - Prints per-process RAM breakdown, `NPSMSvc_*` service RAM/CPU, and `%LOCALAPPDATA%\Spotify\Storage` cache size; supports `-Reset` and `-AutoResetThresholdMB <MB>` to clear Browser/GPU caches and relaunch cleanly.
 - `apply-spicetify-lite.ps1` - Optional script that configures a minimal `LiteClean` Spicetify theme (`inject_css=1`, `replace_colors=0`, `inject_theme_js=0`) to hide Canvas looping videos and heavy promo cards while keeping the right-hand Now Playing panel and UI animations intact.
 - `uninstall.ps1` - Stops `spotify-optimizer.exe`, removes Start Menu and Desktop shortcuts, deletes compiled binaries, restores hardware acceleration preference, and optionally restores vanilla Spotify via `-RestoreSpicetify`.
