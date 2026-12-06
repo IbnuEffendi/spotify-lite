@@ -1,7 +1,3 @@
-param(
-    [switch]$RestoreSpicetify
-)
-
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $optExePath = Join-Path $scriptDir "spotify-optimizer.exe"
@@ -46,20 +42,6 @@ if (Test-Path $prefsPath) {
     if ($changed) {
         [System.IO.File]::WriteAllLines($prefsPath, $filtered, $utf8NoBom)
         Write-Output "Restored Spotify hardware acceleration preference."
-    }
-}
-
-if ($RestoreSpicetify) {
-    $cmd = Get-Command spicetify -ErrorAction SilentlyContinue
-    $spicetifyExe = if ($cmd) { $cmd.Source } else { Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links\spicetify.exe" }
-    if (Test-Path $spicetifyExe) {
-        $spRunning = Get-Process -Name "Spotify" -ErrorAction SilentlyContinue
-        if ($spRunning) {
-            $spRunning | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Milliseconds 1200
-        }
-        & $spicetifyExe restore
-        Write-Output "Restored vanilla Spotify via Spicetify."
     }
 }
 

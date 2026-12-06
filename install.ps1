@@ -1,6 +1,5 @@
 param(
-    [switch]$DesktopShortcut,
-    [switch]$ApplySpicetify
+    [switch]$DesktopShortcut
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,15 +67,9 @@ if ($DesktopShortcut) {
     Write-Output "Created Desktop shortcut: $deskShortcut"
 }
 
-if ($ApplySpicetify) {
-    $spicetifyScript = Join-Path $scriptDir "apply-spicetify-lite.ps1"
-    if (Test-Path $spicetifyScript) {
-        & $spicetifyScript
-    }
-}
-
 Write-Output ""
 Write-Output "Installation complete!"
 Write-Output "Next steps:"
 Write-Output "1. Open Windows Start Menu and search for 'Spotify Lite'."
-Write-Output "2. Right-click 'Spotify Lite' -> 'Pin to taskbar' (or 'Pin to Start') for 1-click access."
+Write-Output "2. Unpin regular 'Spotify' from Taskbar if pinned, then right-click 'Spotify Lite' -> 'Pin to taskbar'."
+Write-Output "3. Always launch via 'Spotify Lite' (not regular 'Spotify') so RAM optimization activates."
