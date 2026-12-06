@@ -9,9 +9,9 @@ Works for both Free and Premium accounts without API keys, third-party audio str
 
 ## Ringkasan Singkat Bahasa Indonesia
 
-- **Fungsi utama** menekan pemakaian RAM aplikasi resmi Spotify Windows dari ~1,18 GB menjadi ~1,03 GB saat aktif, dan otomatis memangkas working set menjadi ~29-51 MB ketika jendela Spotify di-minimize.
+- **Fungsi utama** menekan pemakaian RAM aplikasi resmi Spotify Windows dari ~1,18 GB menjadi ~1,06 GB saat aktif, dan otomatis memangkas working set menjadi **26,4 MB** sesaat setelah minimize (stabil di **~200 MB** saat berjalan di background).
 - **Cara kerja aman** hanya mengatur preferensi `ui.hardware_acceleration=false` secara aman tanpa menyentuh `autologin`, membatasi JS heap V8 (`--max-old-space-size=256`), menurunkan prioritas renderer ke `BelowNormal`, memanggil `EmptyWorkingSet` saat transisi minimize, serta melakukan re-trim berkala khusus proses `renderer` jika melebihi `220 MB` (jeda 10 menit).
-- **Watcher super ringan** dikompilasi ke native C# (`spotify-optimizer.exe`, ~14,6 MB RAM) dan otomatis berhenti 30 detik setelah Spotify ditutup.
+- **Watcher super ringan** dikompilasi ke native C# (`spotify-optimizer.exe`, ~14,7 MB RAM) dan otomatis berhenti 30 detik setelah Spotify ditutup.
 - **Cara pasang cepat** clone repo ini lalu jalankan `.\install.bat`, kemudian cari **Spotify Lite** di Start Menu dan klik kanan **Pin to taskbar**.
 
 ---
@@ -20,19 +20,20 @@ Works for both Free and Premium accounts without API keys, third-party audio str
 
 Measured on Windows 11 with the official Win32 Spotify desktop installer (`1.3.12.2781`) across all 7 child processes:
 
-| Process Type | Vanilla Active (HW Accel ON) | Spotify Lite Active | Spotify Lite Minimized (Auto-Trimmed) |
+| Process Type | Vanilla Active (HW Accel ON) | Spotify Lite Active | Minimized (On Trim / Settled +5s) |
 | :--- | :--- | :--- | :--- |
-| **`renderer`** | `407.0 MB` | `427.1 MB` | `10.6 MB` (`BelowNormal` priority) |
-| **`main/browser`** | `373.1 MB` | `324.2 MB` | `14.3 MB` (`~28.5 MB` settled) |
-| **`gpu-process`** | `209.8 MB` | `90.0 MB` | `2.2 MB` |
-| **`utility` (x3)** | `177.3 MB` | `177.3 MB` | `1.8 MB` |
-| **`crashpad-handler`** | `12.2 MB` | `12.3 MB` | `0.0 MB` |
-| **Total Spotify Working Set** | **`1,179.5 MB`** | **`1,030.9 MB`** (`-148.6 MB`) | **`28.9 MB`** (`~50.7 MB` settled) |
+| **`renderer`** | `407.0 MB` | `452.5 MB` | `8.8 MB` / `133.3 MB` (`BelowNormal`) |
+| **`main/browser`** | `373.1 MB` | `321.9 MB` | `13.8 MB` / `46.9 MB` |
+| **`gpu-process`** | `209.8 MB` | `94.1 MB` | `2.2 MB` / `6.2 MB` |
+| **`utility` (x3)** | `177.3 MB` | `177.4 MB` | `1.6 MB` / `13.7 MB` |
+| **`crashpad-handler`** | `12.2 MB` | `12.3 MB` | `0.0 MB` / `0.2 MB` |
+| **Total Spotify Working Set** | **`1,179.5 MB`** | **`1,058.3 MB`** (`-121.2 MB`) | **`26.4 MB`** / **`200.4 MB`** (`-83.0%`) |
 
 ### Engineering Notes from A/B Testing
 
 - **Why `--disable-gpu-compositing` is excluded:** A/B testing showed that forcing `--disable-gpu-compositing` pushed software raster tiles into the `renderer` process, inflating `renderer` to `557.7 MB` and raising total RAM to `1,159.8 MB`.
-- **Why `spotify-optimizer.exe` is compiled C# instead of PowerShell:** A persistent PowerShell background watcher with CIM/WMI assemblies consumed `89.1 MB` on its own, whereas the compiled `.NET` Win32 binary uses only `~14.6 MB` and zero WMI queries.
+- **Why `spotify-optimizer.exe` is compiled C# instead of PowerShell:** A persistent PowerShell background watcher with CIM/WMI assemblies consumed `89.1 MB` on its own, whereas the compiled `.NET` Win32 binary uses only `~14.7 MB` and zero WMI queries.
+- **Why keeping the Now Playing right sidebar is worth it:** Restoring the right-hand Now Playing panel and UI animations only added `~27.4 MB` (`1,030.9 MB` -> `1,058.3 MB`) while active, preserving the full desktop UX while keeping minimized settled memory at `~200.4 MB` (`83.0%` lower than vanilla).
 - **Why trimming runs on minimize transitions plus threshold-guarded cooldown:** Calling `EmptyWorkingSet` continuously every second causes audio/UI page faults, so `spotify-optimizer.exe` trims once when the Chromium window transitions to minimized or tray, then only re-trims heavy `renderer` processes (`>220 MB`) with a `10-minute` cooldown while minimized (leaving `main/browser` and audio utility processes untouched) and restores `Normal` priority immediately when reopened.
 - **Working set vs private commit:** `EmptyWorkingSet` moves idle UI pages out of active physical RAM into standby/pagefile so other apps can use that physical memory immediately without crashing Spotify playback.
 

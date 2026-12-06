@@ -13,26 +13,27 @@
 
   <!-- Bar 2: Spotify Lite Active -->
   <text x="32" y="138" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Spotify Lite  -  Active (LiteClean + JS Heap Cap)</text>
-  <text x="888" y="138" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600" fill="#52525B">1,030.9 MB  |  -148.6 MB (-12.6%)</text>
+  <text x="888" y="138" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600" fill="#52525B">1,058.3 MB  |  -121.2 MB (-10.3%)</text>
   <rect x="32" y="146" width="856" height="24" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-  <rect x="32" y="146" width="748" height="24" rx="5" fill="#71717A"/>
+  <rect x="32" y="146" width="768" height="24" rx="5" fill="#71717A"/>
 
   <!-- Bar 3: Spotify Lite Minimized -->
   <text x="32" y="194" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#09090B">Spotify Lite  -  Minimized (Auto-Trimmed)</text>
-  <text x="888" y="194" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700" fill="#09090B">28.9 MB (~50.7 MB settled) + 14.6 MB watcher</text>
+  <text x="888" y="194" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700" fill="#09090B">26.4 MB on trim  |  200.4 MB settled + 14.7 MB watcher</text>
   <rect x="32" y="202" width="856" height="26" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-  <rect x="32" y="202" width="37" height="26" rx="5" fill="#09090B"/>
-  <rect x="81" y="205" width="330" height="20" rx="4" fill="#18181B"/>
-  <text x="246" y="219" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">95.7% LOWER WORKING SET WHEN MINIMIZED</text>
+  <rect x="32" y="202" width="145" height="26" rx="5" fill="#52525B"/>
+  <rect x="32" y="202" width="19" height="26" rx="5" fill="#09090B"/>
+  <rect x="189" y="205" width="376" height="20" rx="4" fill="#18181B"/>
+  <text x="377" y="219" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">83.0% LOWER SETTLED  |  97.8% ON TRIM</text>
 
   <!-- 3 Stat Cards -->
   <rect x="32" y="252" width="272" height="80" rx="8" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
-  <text x="48" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">95.7%</text>
-  <text x="48" y="302" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Minimized RAM Reduction</text>
-  <text x="48" y="318" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">1,179.5 MB down to ~50.7 MB</text>
+  <text x="48" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">83.0%</text>
+  <text x="48" y="302" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Minimized Settled Savings</text>
+  <text x="48" y="318" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">200.4 MB settled (26.4 MB on trim)</text>
 
   <rect x="324" y="252" width="272" height="80" rx="8" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
-  <text x="340" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">14.6 MB</text>
+  <text x="340" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">14.7 MB</text>
   <text x="340" y="302" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Native Watcher Footprint</text>
   <text x="340" y="318" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">Compiled C#, zero PowerShell host</text>
 
