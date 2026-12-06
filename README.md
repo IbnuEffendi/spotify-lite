@@ -78,14 +78,14 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DesktopShortcut -ApplySp
 - `Spotify-Lite.bat` / `launch-spotify-lite.ps1` - Safely ensures `ui.hardware_acceleration=false` in `%APPDATA%\Spotify\prefs`, launches Spotify with `--js-flags="--max-old-space-size=256"` (supports `-Restart` and `-Minimized`), and starts `spotify-optimizer.exe` if not already running.
 - `SpotifyOptimizer.cs` - Lightweight native C# watcher that monitors Spotify's `Chrome_WidgetWin_1` / `Chrome_WidgetWin_0` window every 3 seconds, trims working set and lowers heavy child priority on minimize, restores `Normal` priority on unminimize, supports `--trim-now` for one-shot trimming, and exits 30 seconds after Spotify closes.
 - `spotify-health.ps1` - Prints per-process RAM breakdown, `NPSMSvc_*` service RAM/CPU, and `%LOCALAPPDATA%\Spotify\Storage` cache size; supports `-Reset` and `-AutoResetThresholdMB <MB>` to clear Browser/GPU caches and relaunch cleanly.
-- `apply-spicetify-lite.ps1` - Optional script that configures a minimal `LiteClean` Spicetify theme (`inject_css=1`, `replace_colors=0`, `inject_theme_js=0`) to hide Canvas looping videos, right-hand Now Playing panels, promo cards, and CSS animations.
+- `apply-spicetify-lite.ps1` - Optional script that configures a minimal `LiteClean` Spicetify theme (`inject_css=1`, `replace_colors=0`, `inject_theme_js=0`) to hide Canvas looping videos and heavy promo cards while keeping the right-hand Now Playing panel and UI animations intact.
 - `uninstall.ps1` - Stops `spotify-optimizer.exe`, removes Start Menu and Desktop shortcuts, deletes compiled binaries, restores hardware acceleration preference, and optionally restores vanilla Spotify via `-RestoreSpicetify`.
 
 ---
 
 ## Optional Minimal UI via Spicetify
 
-If you want to trim visual elements such as Canvas videos, promo banners, and the right-hand Now Playing panel, install Spicetify CLI (`winget install Spicetify.Spicetify`) and run:
+If you want to trim visual elements such as Canvas looping videos and heavy promo banners without removing the right-hand Now Playing panel, install Spicetify CLI (`winget install Spicetify.Spicetify`) and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\apply-spicetify-lite.ps1

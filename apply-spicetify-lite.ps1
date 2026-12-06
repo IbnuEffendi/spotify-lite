@@ -41,18 +41,9 @@ if (-not (Test-Path $themeDir)) {
 }
 
 $liteCss = @"
-/* Spotify LiteClean - minimize GPU/memory heavy visual components */
-*, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-}
-
-/* Hide Canvas looping video & Now Playing right-hand video/promo panel */
+/* Spotify LiteClean - hide Canvas looping videos and heavy promo banners while keeping normal UI panels intact */
 [data-testid="canvas-video"],
-[data-testid="NPV_video"],
-aside[aria-label="Now playing view"],
-[data-testid="right-sidebar"] {
+[data-testid="NPV_video"] {
     display: none !important;
 }
 
